@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新規登録 - 〇〇ウェブアプリ</title>
+  <link rel="stylesheet" href="style/register-style.css">
+</head>
+<body>
+  <main>
+    <section class="auth-box">
+      <h1>新規登録</h1>
+
+      <form id="registerForm">
+        <label for="user_id">ユーザーID</label>
+        <input id="user_id" name="user_id" type="text" autocomplete="user_id" required>
+
+        <label for="password">パスワード</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required>
+
+        <label for="passwordConfirm">パスワード確認</label>
+        <input id="passwordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" required>
+
+        <button type="submit">登録</button>
+      </form>
+
+      <p id="message" class="message"></p>
+
+      <p class="link">
+        すでにアカウントを持っている方は <a href="login.html">ログイン</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    const message = document.getElementById('message');
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+
+      message.textContent = '';
+
+      const user_id = document.getElementById('user_id').value;
+      const password = document.getElementById('password').value;
+      const passwordConfirm = document.getElementById('passwordConfirm').value;
+
+      if (password !== passwordConfirm) {
+        message.textContent = 'パスワードが一致しません。';
+        return;
+      }
+
+      try {
+        const response = await fetch('register.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            user_id: user_id,
+            password: password
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          window.location.href = 'index.php';
+        } else {
+          message.textContent = result.message || '登録に失敗しました。';
+        }
+      } catch (error) {
+        message.textContent = '通信エラーが発生しました。';
+      }
+    });
+  </script>
+</body>
+</html>

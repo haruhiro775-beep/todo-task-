@@ -1,0 +1,80 @@
+<!-- ログインテスト用のHTMLファイル session_check.phpでログイン状態を確認、login.phpでログイン処理を行う -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ログインテスト</title>
+</head>
+<body>
+
+    <h1>ログインテスト 消して大丈夫です</h1>
+
+    <div id="login-status"></div>
+
+    <div id="status"></div>
+
+    <div id="login-form">
+        <h2>ログイン</h2>
+        <input type="text" id="user_id" placeholder="ユーザー名">
+        <input type="password" id="password" placeholder="パスワード">
+        <button id="login-button">ログイン</button>
+    </div>
+
+    <div id="logout-form" style="display: none;">
+        <h2>ログアウト</h2>
+        <button id="logout-button">ログアウト</button>
+    </div>
+
+    <script>
+        document.getElementById('login-button').addEventListener('click', async () => {
+            const user_id = document.getElementById('user_id').value;
+            const password = document.getElementById('password').value;
+
+            const response = await fetch('login.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ user_id, password })
+            });
+
+            const result = await response.json();
+            if (result.status === 'success') {
+                document.getElementById('status').textContent = 'ログイン成功';
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('logout-form').style.display = 'block';
+            } else {
+                document.getElementById('status').textContent = 'ログイン失敗: ' + result.message;
+            }
+        });
+
+        document.getElementById('logout-button').addEventListener('click', async () => {
+            const response = await fetch('logout.php', { method: 'POST' });
+            const result = await response.json();
+            if (result.status === 'success') {
+                document.getElementById('status').textContent = 'ログアウト成功';
+                document.getElementById('login-form').style.display = 'block';
+                document.getElementById('logout-form').style.display = 'none';
+            } else {
+                document.getElementById('status').textContent = 'ログアウト失敗: ' + result.message;
+            }
+        });
+
+        // ページ読み込み時にログイン状態を確認
+        window.addEventListener('load', async () => {
+            const response = await fetch('session_check.php', { redirect: 'manual' });
+            if (response.ok) {
+                document.getElementById('login-status').textContent = 'ログイン済み';
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('logout-form').style.display = 'block';
+            } else {
+                document.getElementById('login-status').textContent = '未ログイン';
+                document.getElementById('login-form').style.display = 'block';
+                document.getElementById('logout-form').style.display = 'none';
+            }
+        });
+    </script>
+    
+</body>
+</html>

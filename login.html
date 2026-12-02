@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ログイン - 〇〇ウェブアプリ</title>
+  <link rel="stylesheet" href="style/login-style.css">
+</head>
+<body>
+  <main>
+    <section class="auth-box">
+      <h1>ログイン</h1>
+
+      <form id="loginForm">
+        <label for="user_id">ユーザーID</label>
+        <input id="user_id" name="user_id" type="text" autocomplete="user_id" required>
+
+        <label for="password">パスワード</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button type="submit">ログイン</button>
+      </form>
+
+      <p id="message" class="message"></p>
+
+      <p class="link">
+        アカウントを持っていない方は <a href="register.html">新規登録</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const message = document.getElementById('message');
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+
+      message.textContent = '';
+
+      const user_id = document.getElementById('user_id').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const response = await fetch('login.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            user_id: user_id,
+            password: password
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          window.location.href = 'index.php';
+        } else {
+          message.textContent = result.message || 'ログインに失敗しました。';
+        }
+      } catch (error) {
+        message.textContent = '通信エラーが発生しました。';
+      }
+    });
+  </script>
+</body>
+</html>
